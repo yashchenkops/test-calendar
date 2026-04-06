@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppHeader from './components/AppHeader.vue';
 import AppSidebar from './components/AppSidebar.vue';
+import CalendarView from './components/CalendarView.vue';
 </script>
 
 <template>
@@ -8,7 +9,9 @@ import AppSidebar from './components/AppSidebar.vue';
     <AppSidebar />
     <main class="layout__main">
       <AppHeader />
-      <div class="layout__content">123</div>
+      <div class="layout__content">
+        <CalendarView />
+      </div>
     </main>
   </div>
 </template>
