@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppHeader from './components/AppHeader.vue';
 import AppSidebar from './components/AppSidebar.vue';
 </script>
 
@@ -6,7 +7,7 @@ import AppSidebar from './components/AppSidebar.vue';
   <div class="layout">
     <AppSidebar />
     <main class="layout__main">
-      123
+      <AppHeader />
       <div class="layout__content">123</div>
     </main>
   </div>
