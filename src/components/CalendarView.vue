@@ -16,11 +16,8 @@ const calendarOptions = {
   editable: true,
   selectable: true,
   fixedWeekCount: false,
-
-  // events: [
-  //   { title: 'Event 1', date: '2026-04-10' },
-  //   { title: 'Event 2', date: '2026-04-12' },
-  // ],
+  dateClick,
+  datesSet: updateTitle,
 }
 
 function getApi() {
@@ -45,6 +42,56 @@ function changeView(view: string) {
 
 function updateTitle() {
   currentTitle.value = getApi().view.title
+}
+
+const isPopupOpen = ref(false)
+const events = ref([])
+const popupPosition = ref({
+  x: 0,
+  y: 0,
+})
+
+const newEvent = ref({
+  title: '',
+  date: '',
+  time: '12:00',
+})
+
+function dateClick(info: any) {
+  const rect = info.jsEvent.target.getBoundingClientRect()
+
+  popupPosition.value = {
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height,
+  }
+
+  newEvent.value.date = info.dateStr
+  isPopupOpen.value = true
+}
+
+function saveEvent() {
+  if (!newEvent.value.title) return
+
+  const start = new Date(`${newEvent.value.date}T${newEvent.value.time}`)
+
+  const event = {
+    id: Date.now().toString(),
+    title: newEvent.value.title.slice(0, 30),
+    start,
+    allDay: false,
+    color: '#3B86FF',
+  }
+
+  events.value.push(event)
+  calendarRef.value?.getApi().addEvent(event)
+
+  isPopupOpen.value = false
+
+  newEvent.value = {
+    title: '',
+    date: '',
+    time: '12:00',
+  }
 }
 </script>
 
@@ -74,12 +121,24 @@ function updateTitle() {
           <div class="calendar-header__blank"></div>
         </div>
       </div>
-      <FullCalendar
-        ref="calendarRef"
-        :options="{
-          ...calendarOptions,
-          datesSet: updateTitle,
-        }" />
+      <FullCalendar ref="calendarRef" :options="calendarOptions" :events="events" />
+    </div>
+  </div>
+  <div
+    v-if="isPopupOpen"
+    class="popup"
+    :style="{
+      top: popupPosition.y + 'px',
+      left: popupPosition.x + 'px',
+    }">
+    <div class="popup-arrow"></div>
+    <button class="popup-close" @click="isPopupOpen = false">×</button>
+    <input v-model="newEvent.title" placeholder="event name" />
+    <input type="date" v-model="newEvent.date" />
+    <input type="time" v-model="newEvent.time" />
+    <div class="popup-actions">
+      <button class="cancel" @click="isPopupOpen = false">Cancel</button>
+      <button class="save" @click="saveEvent">Save</button>
     </div>
   </div>
 </template>
@@ -152,6 +211,55 @@ function updateTitle() {
   .calendar-header__blank {
     flex: 1;
   }
+}
+
+.popup {
+  position: fixed;
+  transform: translateX(-50%);
+
+  width: 260px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.popup input {
+  border: none;
+  border-bottom: 1px solid #ddd;
+  padding: 6px;
+  outline: none;
+}
+
+.popup-actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.popup-arrow {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  width: 0;
+  height: 0;
+
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 8px solid white;
+}
+
+.popup-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
 }
 
 .fc-col-header-cell .fc-scrollgrid-sync-inner {
