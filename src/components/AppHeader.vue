@@ -10,7 +10,7 @@
   </header>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .header {
   height: 70px;
   display: flex;

@@ -29,7 +29,7 @@ const sidebarMenuItems = [
   </aside>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .sidebar {
   width: 240px;
   background-color: #43425D;

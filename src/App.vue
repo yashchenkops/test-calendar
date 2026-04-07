@@ -16,7 +16,7 @@ import CalendarView from './components/CalendarView.vue';
   </div>
 </template>
 
-<style scoped>
+<style lang="scss" scoped>
 .layout {
   display: flex;
   min-height: 100vh;
@@ -29,7 +29,7 @@ import CalendarView from './components/CalendarView.vue';
 }
 
 .layout__content {
-  padding: 24px;
+  padding: 30px 50px;
   background-color: #F0F0F7;
   flex-grow: 1;
 }
